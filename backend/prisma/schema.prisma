@@ -1,0 +1,207 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GlobalRole {
+  READER
+  COLLABORATOR
+  CHIEF_EDITOR
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum ProjectRole {
+  READER
+  COLLABORATOR
+  MANAGER
+}
+
+enum DocumentStatus {
+  DRAFTING
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum VersionSourceKind {
+  DRAFT
+  CHANGE_REQUEST
+  OFFICIAL
+}
+
+enum EditorialState {
+  DRAFT
+  SUBMITTED
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ChangeRequestStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ReviewDecision {
+  APPROVE
+  REJECT
+  REQUEST_CHANGES
+}
+
+enum AiContextPackageStatus {
+  DRAFT
+  READY
+  ARCHIVED
+}
+
+model User {
+  id                 String              @id @default(uuid()) @db.Uuid
+  email              String              @unique
+  name               String
+  passwordHash       String
+  globalRole         GlobalRole
+  status             UserStatus          @default(ACTIVE)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  createdProjects    Project[]
+  memberships        ProjectMembership[]
+  createdDocuments   Document[]
+  createdVersions    DocumentVersion[]
+  submittedRequests  ChangeRequest[]
+  editorialReviews   EditorialReview[]
+  createdAiPackages  AiContextPackage[]
+}
+
+model Project {
+  id                String              @id @default(uuid()) @db.Uuid
+  slug              String              @unique
+  name              String
+  description       String?
+  status            ProjectStatus       @default(ACTIVE)
+  createdBy         String              @db.Uuid
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  creator           User                @relation(fields: [createdBy], references: [id])
+  memberships       ProjectMembership[]
+  documents         Document[]
+  aiContextPackages AiContextPackage[]
+}
+
+model ProjectMembership {
+  id          String      @id @default(uuid()) @db.Uuid
+  projectId   String      @db.Uuid
+  userId      String      @db.Uuid
+  projectRole ProjectRole
+  createdAt   DateTime    @default(now())
+  project     Project     @relation(fields: [projectId], references: [id])
+  user        User        @relation(fields: [userId], references: [id])
+
+  @@unique([projectId, userId])
+}
+
+model Document {
+  id                       String             @id @default(uuid()) @db.Uuid
+  projectId                String             @db.Uuid
+  slug                     String
+  title                    String
+  summary                  String?
+  topic                    String?
+  status                   DocumentStatus     @default(DRAFTING)
+  currentOfficialVersionId String?            @unique @db.Uuid
+  isAiReady                Boolean            @default(false)
+  archivedAt               DateTime?
+  createdBy                String             @db.Uuid
+  createdAt                DateTime           @default(now())
+  updatedAt                DateTime           @updatedAt
+  project                  Project            @relation(fields: [projectId], references: [id])
+  creator                  User               @relation(fields: [createdBy], references: [id])
+  currentOfficialVersion   DocumentVersion?   @relation("CurrentOfficialVersion", fields: [currentOfficialVersionId], references: [id])
+  versions                 DocumentVersion[]
+  changeRequests           ChangeRequest[]
+
+  @@unique([projectId, slug])
+}
+
+model DocumentVersion {
+  id                  String           @id @default(uuid()) @db.Uuid
+  documentId          String           @db.Uuid
+  versionNumber       Int
+  sourceKind          VersionSourceKind
+  editorialState      EditorialState
+  title               String
+  summary             String?
+  bodyMarkdown        String
+  metadata            Json?
+  createdBy           String           @db.Uuid
+  createdAt           DateTime         @default(now())
+  document            Document         @relation(fields: [documentId], references: [id])
+  currentForDocument  Document?        @relation("CurrentOfficialVersion")
+  creator             User             @relation(fields: [createdBy], references: [id])
+  proposedInRequests  ChangeRequest[]  @relation("ProposedVersion")
+  baseForRequests     ChangeRequest[]  @relation("BaseOfficialVersion")
+
+  @@unique([documentId, versionNumber])
+}
+
+model ChangeRequest {
+  id                    String               @id @default(uuid()) @db.Uuid
+  documentId            String               @db.Uuid
+  proposedVersionId     String               @db.Uuid
+  baseOfficialVersionId String?              @db.Uuid
+  status                ChangeRequestStatus  @default(DRAFT)
+  submitterId           String               @db.Uuid
+  submittedAt           DateTime?
+  updatedAt             DateTime             @updatedAt
+  document              Document             @relation(fields: [documentId], references: [id])
+  proposedVersion       DocumentVersion      @relation("ProposedVersion", fields: [proposedVersionId], references: [id])
+  baseOfficialVersion   DocumentVersion?     @relation("BaseOfficialVersion", fields: [baseOfficialVersionId], references: [id])
+  submitter             User                 @relation(fields: [submitterId], references: [id])
+  reviews               EditorialReview[]
+}
+
+model EditorialReview {
+  id              String          @id @default(uuid()) @db.Uuid
+  changeRequestId String          @db.Uuid
+  reviewerId      String          @db.Uuid
+  decision        ReviewDecision
+  comment         String?
+  reviewedAt      DateTime
+  changeRequest   ChangeRequest   @relation(fields: [changeRequestId], references: [id])
+  reviewer        User            @relation(fields: [reviewerId], references: [id])
+}
+
+model AiContextPackage {
+  id          String                @id @default(uuid()) @db.Uuid
+  projectId   String                @db.Uuid
+  name        String
+  description String?
+  status      AiContextPackageStatus @default(DRAFT)
+  filters     Json?
+  createdBy   String                @db.Uuid
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  project     Project               @relation(fields: [projectId], references: [id])
+  creator     User                  @relation(fields: [createdBy], references: [id])
+}
+

@@ -1,0 +1,12 @@
+{
+  "name": "docshub",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "dev:frontend": "pnpm --filter frontend dev",
+    "dev:backend": "pnpm --filter backend start:dev",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint"
+  }
+}
+

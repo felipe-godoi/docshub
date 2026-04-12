@@ -1,0 +1,542 @@
+openapi: 3.1.0
+info:
+  title: Docs Repository API
+  version: 0.1.0
+  description: >
+    API inicial para gestão de documentação corporativa com revisão editorial,
+    publicação oficial e exportação de contexto para IA.
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: Auth
+  - name: Projects
+  - name: Documents
+  - name: ChangeRequests
+  - name: Reviews
+  - name: AIContext
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Autentica um usuário interno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Sessão autenticada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+  /projects:
+    get:
+      tags: [Projects]
+      summary: Lista projetos visíveis para o usuário atual
+      responses:
+        '200':
+          description: Lista de projetos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Project'
+    post:
+      tags: [Projects]
+      summary: Cria um novo projeto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectInput'
+      responses:
+        '201':
+          description: Projeto criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+  /projects/{projectId}/documents:
+    get:
+      tags: [Documents]
+      summary: Lista documentações de um projeto
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: Lista de documentos do projeto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Document'
+    post:
+      tags: [Documents]
+      summary: Cria uma nova documentação em rascunho
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDocumentInput'
+      responses:
+        '201':
+          description: Documento criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+  /documents/{documentId}:
+    get:
+      tags: [Documents]
+      summary: Obtém o documento e sua versão oficial atual
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: Documento retornado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+  /documents/{documentId}/history:
+    get:
+      tags: [Documents]
+      summary: Lists version history for a document
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: Version history returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentVersion'
+  /documents/{documentId}/change-requests:
+    post:
+      tags: [ChangeRequests]
+      summary: Cria e submete uma proposta de alteração
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateChangeRequestInput'
+      responses:
+        '201':
+          description: Proposta registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeRequest'
+  /documents/{documentId}/archive:
+    post:
+      tags: [Documents]
+      summary: Archives a document without losing history
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: Document archived
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+  /change-requests/{changeRequestId}:
+    get:
+      tags: [ChangeRequests]
+      summary: Consulta detalhes de uma proposta
+      parameters:
+        - $ref: '#/components/parameters/ChangeRequestId'
+      responses:
+        '200':
+          description: Proposta encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeRequestDetail'
+  /change-requests/{changeRequestId}/review:
+    post:
+      tags: [Reviews]
+      summary: Registra decisão editorial
+      parameters:
+        - $ref: '#/components/parameters/ChangeRequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewDecisionInput'
+      responses:
+        '200':
+          description: Revisão aplicada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorialReview'
+  /projects/{projectId}/documents/search:
+    get:
+      tags: [Documents]
+      summary: Searches documents within a project scope
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Search results returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Document'
+  /projects/{projectId}/memberships:
+    get:
+      tags: [Projects]
+      summary: Lists project memberships
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: Memberships returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectMembership'
+    post:
+      tags: [Projects]
+      summary: Adds a user membership to a project
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectMembershipInput'
+      responses:
+        '201':
+          description: Membership created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectMembership'
+  /documents/{documentId}/ai-readiness:
+    post:
+      tags: [AIContext]
+      summary: Marks an official document as AI-ready
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isAiReady]
+              properties:
+                isAiReady:
+                  type: boolean
+      responses:
+        '200':
+          description: AI readiness updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+  /projects/{projectId}/ai-context/export:
+    get:
+      tags: [AIContext]
+      summary: Exporta o pacote de contexto IA de um projeto
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: Pacote de contexto exportado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIContextExport'
+components:
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    DocumentId:
+      name: documentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ChangeRequestId:
+      name: changeRequestId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Session:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: '#/components/schemas/UserSummary'
+    UserSummary:
+      type: object
+      required: [id, email, name, globalRole]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        globalRole:
+          type: string
+          enum: [reader, collaborator, chief_editor, admin]
+    CreateProjectInput:
+      type: object
+      required: [slug, name]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+    Project:
+      type: object
+      required: [id, slug, name, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [active, archived]
+    CreateProjectMembershipInput:
+      type: object
+      required: [userId, projectRole]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        projectRole:
+          type: string
+          enum: [reader, collaborator, manager]
+    ProjectMembership:
+      type: object
+      required: [id, projectId, userId, projectRole]
+      properties:
+        id:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        projectRole:
+          type: string
+          enum: [reader, collaborator, manager]
+    CreateDocumentInput:
+      type: object
+      required: [slug, title, bodyMarkdown]
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        topic:
+          type: string
+        bodyMarkdown:
+          type: string
+    Document:
+      type: object
+      required: [id, projectId, slug, title, status, isAiReady]
+      properties:
+        id:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        topic:
+          type: string
+        status:
+          type: string
+          enum: [drafting, in_review, published, archived]
+        isAiReady:
+          type: boolean
+    DocumentVersion:
+      type: object
+      required: [id, versionNumber, editorialState, bodyMarkdown, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        versionNumber:
+          type: integer
+        editorialState:
+          type: string
+          enum: [draft, submitted, changes_requested, approved, rejected, published, archived]
+        bodyMarkdown:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    DocumentDetail:
+      allOf:
+        - $ref: '#/components/schemas/Document'
+        - type: object
+          properties:
+            officialVersion:
+              $ref: '#/components/schemas/DocumentVersion'
+    CreateChangeRequestInput:
+      type: object
+      required: [title, bodyMarkdown]
+      properties:
+        title:
+          type: string
+        summary:
+          type: string
+        topic:
+          type: string
+        bodyMarkdown:
+          type: string
+    ChangeRequest:
+      type: object
+      required: [id, documentId, status, submitterId]
+      properties:
+        id:
+          type: string
+          format: uuid
+        documentId:
+          type: string
+          format: uuid
+        proposedVersionId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [draft, submitted, under_review, changes_requested, approved, rejected, withdrawn]
+        submitterId:
+          type: string
+          format: uuid
+    ChangeRequestDetail:
+      allOf:
+        - $ref: '#/components/schemas/ChangeRequest'
+        - type: object
+          properties:
+            proposedVersion:
+              $ref: '#/components/schemas/DocumentVersion'
+            reviews:
+              type: array
+              items:
+                $ref: '#/components/schemas/EditorialReview'
+    ReviewDecisionInput:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approve, reject, request_changes]
+        comment:
+          type: string
+    EditorialReview:
+      type: object
+      required: [id, changeRequestId, reviewerId, decision, reviewedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        changeRequestId:
+          type: string
+          format: uuid
+        reviewerId:
+          type: string
+          format: uuid
+        decision:
+          type: string
+          enum: [approve, reject, request_changes]
+        comment:
+          type: string
+        reviewedAt:
+          type: string
+          format: date-time
+    AIContextExport:
+      type: object
+      required: [project, exportedAt, documents]
+      properties:
+        project:
+          $ref: '#/components/schemas/Project'
+        exportedAt:
+          type: string
+          format: date-time
+        documents:
+          type: array
+          items:
+            type: object
+            required: [documentId, slug, title, versionNumber, topic, bodyMarkdown]
+            properties:
+              documentId:
+                type: string
+                format: uuid
+              slug:
+                type: string
+              title:
+                type: string
+              versionNumber:
+                type: integer
+              topic:
+                type: string
+              bodyMarkdown:
+                type: string
