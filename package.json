@@ -5,8 +5,8 @@
   "scripts": {
     "dev:frontend": "pnpm --filter frontend dev",
     "dev:backend": "pnpm --filter backend start:dev",
+    "dev:migrate": "pnpm --filter backend prisma:migrate",
     "test": "pnpm -r test",
     "lint": "pnpm -r lint"
   }
 }
-
