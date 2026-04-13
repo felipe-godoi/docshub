@@ -8,11 +8,12 @@ describe("project collaboration smoke", () => {
     const markup = renderProjectsPage();
 
     expect(markup).toContain("Project-scoped knowledge");
+    expect(markup).toContain("Manage the active list");
     expect(markup).toContain("No projects yet");
   });
 
   it("renders scoped document navigation and editor checklist", () => {
     expect(renderProjectDocumentsPage()).toContain("Search, browse, archive");
-    expect(renderDocumentEditorPage()).toContain("Submission checklist");
+    expect(renderDocumentEditorPage()).toContain("Before you submit");
   });
 });

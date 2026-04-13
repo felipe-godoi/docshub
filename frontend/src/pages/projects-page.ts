@@ -1,5 +1,17 @@
 import { renderProjectSidebar } from "../components/project-sidebar";
 import {
+  renderActionGroup,
+  renderBadge,
+  renderButton,
+  renderCard,
+  renderEmptyState,
+  renderFeedbackBanner,
+  renderLoadingState,
+  renderPageIntro,
+  renderTextField,
+  renderTextareaField
+} from "../components/ui";
+import {
   createProject,
   deleteProject,
   listProjects,
@@ -227,101 +239,99 @@ function renderProjectsPageContent(state: ProjectsPageState): string {
       : "Create project";
 
   return `
-    <section class="grid gap-6 xl:grid-cols-[1.25fr_0.75fr]">
-      <div class="space-y-6">
-        <div class="panel p-8">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p class="mb-2 text-xs uppercase tracking-[0.3em] text-amber-300">Projects</p>
-              <h2 class="text-2xl font-semibold">Project-scoped knowledge</h2>
-              <p class="mt-3 max-w-2xl text-stone-300">
-                Create isolated documentation spaces, keep each business domain separate, and manage the active list from one place.
-              </p>
+    <section class="ui-page-grid ui-page-grid--two">
+      <div class="ui-stack">
+        ${renderCard({
+          tone: "accent",
+          children: `
+            ${renderPageIntro({
+              eyebrow: "Projects",
+              title: "Project-scoped knowledge",
+              description: "Create isolated documentation spaces, keep each business domain separate, and manage the active list from one place.",
+              meta: [renderBadge("Archive-safe", "success"), renderBadge("Shared hierarchy", "brand")],
+              actions: renderButton({
+                label: "Refresh list",
+                variant: "secondary",
+                attrs: "data-project-refresh"
+              })
+            })}
+            <div style="margin-top:1.25rem">
+              ${renderFeedbackBanner("Delete actions archive a project out of the active list instead of permanently removing its history.", "warning")}
             </div>
-            <button
-              type="button"
-              data-project-refresh
-              class="rounded-full border border-amber-400/30 px-4 py-2 text-sm text-amber-100 transition hover:border-amber-300 hover:text-amber-50"
-            >
-              Refresh list
-            </button>
-          </div>
-          <div class="mt-6 rounded-3xl border border-amber-400/20 bg-amber-400/10 p-5">
-            <p class="text-sm text-amber-100">Delete actions archive a project out of the active list instead of permanently removing its history.</p>
-          </div>
-        </div>
-        <div class="panel p-8">
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <h3 class="text-lg font-semibold">${state.editingProjectId ? "Edit project" : "Create project"}</h3>
-              <p class="mt-2 text-sm text-stone-300">
-                ${state.editingProjectId ? "Update the project details and save the changes." : "No projects yet. Create the first project to unlock scoped navigation, search, and change submission."}
-              </p>
+          `
+        })}
+        ${renderCard({
+          children: `
+            ${renderPageIntro({
+              eyebrow: state.editingProjectId ? "Editing" : "Create",
+              title: state.editingProjectId ? "Edit project" : "Create project",
+              description: state.editingProjectId
+                ? "Update the project details and save the changes."
+                : "No projects yet. Create the first project to unlock scoped navigation, search, and change submission."
+            })}
+            ${state.formError ? `<div style="margin-top:1rem">${renderFeedbackBanner(escapeHtml(state.formError), "error")}</div>` : ""}
+            ${state.notice ? `<div style="margin-top:1rem">${renderFeedbackBanner(escapeHtml(state.notice), "success")}</div>` : ""}
+            <form class="ui-form" style="margin-top:1.25rem" data-project-form aria-label="Project form">
+              ${renderTextField({
+                label: "Project name",
+                hint: "Use the name contributors and reviewers already recognize.",
+                name: "name",
+                value: escapeAttribute(state.formValues.name),
+                placeholder: "Platform Docs",
+                required: true
+              })}
+              ${renderTextField({
+                label: "Project slug",
+                hint: "Keep the slug stable for scoped URLs and internal references.",
+                name: "slug",
+                value: escapeAttribute(state.formValues.slug),
+                placeholder: "platform-docs",
+                required: true
+              })}
+              ${renderTextareaField({
+                label: "Description",
+                hint: "Short project context for contributors and reviewers.",
+                name: "description",
+                value: escapeHtml(state.formValues.description),
+                placeholder: "Short project context for contributors and reviewers.",
+                rows: 4
+              })}
+              ${renderActionGroup(
+                [
+                  renderButton({
+                    label: submitLabel,
+                    type: "submit",
+                    loading: state.saving,
+                    attrs: state.saving ? "disabled" : ""
+                  }),
+                  state.editingProjectId
+                    ? renderButton({
+                        label: "Cancel edit",
+                        variant: "ghost",
+                        attrs: "data-project-cancel"
+                      })
+                    : ""
+                ].join("")
+              )}
+            </form>
+          `
+        })}
+        ${renderCard({
+          children: `
+            <div class="ui-split">
+              <div>
+                <p class="ui-eyebrow">Active projects</p>
+                <h3 class="ui-section-title" style="font-size:1.25rem">Manage the active list</h3>
+                <p class="ui-section-copy">List, edit, and archive the project scopes currently available to the workspace.</p>
+              </div>
+              ${renderBadge(state.loading ? "Loading" : `${state.projects.length} listed`)}
             </div>
-          </div>
-          ${state.formError ? `<p class="mt-4 rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-100">${escapeHtml(state.formError)}</p>` : ""}
-          ${state.notice ? `<p class="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-100">${escapeHtml(state.notice)}</p>` : ""}
-          <form class="mt-6 grid gap-4" data-project-form aria-label="Project form">
-            <label class="grid gap-2 text-sm text-stone-200">
-              <span>Project name</span>
-              <input
-                name="name"
-                value="${escapeAttribute(state.formValues.name)}"
-                class="rounded-2xl border border-stone-700 bg-stone-950 px-4 py-3 text-stone-50 outline-none transition focus:border-amber-300"
-                placeholder="Platform Docs"
-                required
-              />
-            </label>
-            <label class="grid gap-2 text-sm text-stone-200">
-              <span>Project slug</span>
-              <input
-                name="slug"
-                value="${escapeAttribute(state.formValues.slug)}"
-                class="rounded-2xl border border-stone-700 bg-stone-950 px-4 py-3 text-stone-50 outline-none transition focus:border-amber-300"
-                placeholder="platform-docs"
-                required
-              />
-            </label>
-            <label class="grid gap-2 text-sm text-stone-200">
-              <span>Description</span>
-              <textarea
-                name="description"
-                rows="4"
-                class="rounded-2xl border border-stone-700 bg-stone-950 px-4 py-3 text-stone-50 outline-none transition focus:border-amber-300"
-                placeholder="Short project context for contributors and reviewers."
-              >${escapeHtml(state.formValues.description)}</textarea>
-            </label>
-            <div class="flex flex-wrap gap-3">
-              <button
-                type="submit"
-                class="rounded-full bg-amber-300 px-5 py-3 text-sm font-medium text-stone-950 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-70"
-                ${state.saving ? "disabled" : ""}
-              >
-                ${submitLabel}
-              </button>
-              ${
-                state.editingProjectId
-                  ? `<button type="button" data-project-cancel class="rounded-full border border-stone-700 px-5 py-3 text-sm text-stone-200 transition hover:border-stone-500">Cancel edit</button>`
-                  : ""
-              }
+            ${state.pageError ? `<div style="margin-top:1rem">${renderFeedbackBanner(escapeHtml(state.pageError), "error")}</div>` : ""}
+            <div class="ui-stack" style="margin-top:1.25rem">
+              ${renderProjectsList(state, editingProject)}
             </div>
-          </form>
-        </div>
-        <div class="panel p-8">
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <h3 class="text-lg font-semibold">Active projects</h3>
-              <p class="mt-2 text-sm text-stone-300">List, edit, and archive the project scopes currently available to the workspace.</p>
-            </div>
-            <span class="rounded-full border border-stone-700 px-3 py-1 text-xs uppercase tracking-[0.2em] text-stone-300">
-              ${state.loading ? "Loading" : `${state.projects.length} listed`}
-            </span>
-          </div>
-          ${state.pageError ? `<p class="mt-4 rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-100">${escapeHtml(state.pageError)}</p>` : ""}
-          <div class="mt-6 space-y-4">
-            ${renderProjectsList(state, editingProject)}
-          </div>
-        </div>
+          `
+        })}
       </div>
       ${renderProjectSidebar({
         projectCount: state.loading ? undefined : state.projects.length,
@@ -333,19 +343,14 @@ function renderProjectsPageContent(state: ProjectsPageState): string {
 
 function renderProjectsList(state: ProjectsPageState, editingProject: ProjectSummary | null): string {
   if (state.loading) {
-    return `
-      <div class="rounded-3xl border border-stone-800 bg-stone-950/60 p-5 text-sm text-stone-300">
-        Loading active projects...
-      </div>
-    `;
+    return renderLoadingState("Loading active projects...");
   }
 
   if (state.projects.length === 0) {
-    return `
-      <div class="rounded-3xl border border-dashed border-stone-700 p-6 text-sm text-stone-300">
-        No projects yet. Create the first project to unlock scoped navigation, search, and change submission.
-      </div>
-    `;
+    return renderEmptyState({
+      title: "No projects yet",
+      description: "Create the first project to unlock scoped navigation, search, and change submission."
+    });
   }
 
   return state.projects
@@ -354,32 +359,29 @@ function renderProjectsList(state: ProjectsPageState, editingProject: ProjectSum
       const isDeleting = state.deletingProjectId === project.id;
 
       return `
-        <article class="rounded-3xl border ${isEditing ? "border-amber-300/50 bg-amber-400/10" : "border-stone-800 bg-stone-950/60"} p-5">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <h4 class="text-lg font-semibold text-stone-50">${escapeHtml(project.name)}</h4>
-                <span class="rounded-full border border-stone-700 px-2 py-1 text-[11px] uppercase tracking-[0.2em] text-stone-300">${escapeHtml(project.status)}</span>
+        <article class="ui-list-card ${isEditing ? "ui-list-card--selected" : ""}">
+          <div class="ui-split">
+            <div class="ui-stack" style="gap:0.45rem">
+              <div class="ui-meta-cluster">
+                ${renderBadge(project.status, isEditing ? "brand" : "neutral")}
+                ${isEditing ? renderBadge("Currently editing", "warning") : ""}
               </div>
-              <p class="text-sm text-stone-400">${escapeHtml(project.slug)}</p>
-              <p class="max-w-2xl text-sm text-stone-300">${escapeHtml(project.description || "No description provided yet.")}</p>
+              <h4 class="ui-section-title" style="font-size:1.15rem">${escapeHtml(project.name)}</h4>
+              <p class="ui-section-copy" style="margin-top:0">${escapeHtml(project.slug)}</p>
+              <p class="ui-section-copy" style="margin-top:0.2rem">${escapeHtml(project.description || "No description provided yet.")}</p>
             </div>
-            <div class="flex flex-wrap gap-3">
-              <button
-                type="button"
-                data-project-edit="${project.id}"
-                class="rounded-full border border-cyan-400/30 px-4 py-2 text-sm text-cyan-100 transition hover:border-cyan-300"
-              >
-                ${isEditing ? "Editing" : "Edit"}
-              </button>
-              <button
-                type="button"
-                data-project-delete="${project.id}"
-                class="rounded-full border border-rose-400/30 px-4 py-2 text-sm text-rose-100 transition hover:border-rose-300 disabled:cursor-not-allowed disabled:opacity-60"
-                ${isDeleting ? "disabled" : ""}
-              >
-                ${isDeleting ? "Removing..." : "Remove from active list"}
-              </button>
+            <div class="ui-list-card__actions">
+              ${renderButton({
+                label: isEditing ? "Editing" : "Edit",
+                variant: "secondary",
+                attrs: `data-project-edit="${project.id}"`
+              })}
+              ${renderButton({
+                label: isDeleting ? "Removing..." : "Remove from active list",
+                variant: "destructive",
+                attrs: `data-project-delete="${project.id}" ${isDeleting ? "disabled" : ""}`,
+                loading: isDeleting
+              })}
             </div>
           </div>
         </article>

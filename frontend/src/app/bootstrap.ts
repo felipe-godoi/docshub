@@ -34,7 +34,7 @@ async function mount(): Promise<void> {
 
   const routeState = parseRoute(window.location.hash);
 
-  root.innerHTML = renderAppShell(renderCurrentRoute(routeState));
+  root.innerHTML = renderAppShell(renderCurrentRoute(routeState), routeState);
 
   if (routeState.route === "projects") {
     await mountProjectsPage(root);

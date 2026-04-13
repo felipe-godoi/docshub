@@ -1,0 +1,154 @@
+feature: visual-redesign
+surface: frontend-ui
+summary: >
+  Contract for the DocsHub visual redesign. Defines the page templates,
+  reusable primitives, supported states, and accessibility expectations that
+  implementation must preserve while modernizing the interface.
+
+implementation_targets:
+  styles:
+    - /home/felipe/Documents/estudos/vibecode/docshub/frontend/src/styles/index.css
+  primitives:
+    - /home/felipe/Documents/estudos/vibecode/docshub/frontend/src/components/ui/button.ts
+    - /home/felipe/Documents/estudos/vibecode/docshub/frontend/src/components/ui/field.ts
+    - /home/felipe/Documents/estudos/vibecode/docshub/frontend/src/components/ui/navigation.ts
+    - /home/felipe/Documents/estudos/vibecode/docshub/frontend/src/components/ui/surface.ts
+    - /home/felipe/Documents/estudos/vibecode/docshub/frontend/src/components/ui/state.ts
+
+pages:
+  app-shell:
+    applies_to:
+      - "#projects"
+      - "#review-queue"
+      - "#ai-context"
+      - "#documents/:projectId"
+      - "#reader/:documentId"
+      - "#editor/:projectId/:documentId?"
+    requirements:
+      - Provide a stable global header with product identity, primary navigation, and active-context visibility.
+      - Use consistent content width, page gutters, and vertical rhythm across all routes.
+      - Preserve current hash-based navigation behavior.
+  management-page:
+    applies_to:
+      - "projects-page"
+      - "review-queue-page"
+      - "project-documents-page"
+    requirements:
+      - Present page title, supporting description, and primary action area in a consistent header pattern.
+      - Separate creation/editing areas from list or table areas with clear sectional hierarchy.
+      - Support loading, empty, error, and populated states without layout collapse.
+  detail-page:
+    applies_to:
+      - "document-reader-page"
+      - "ai-context-page"
+    requirements:
+      - Keep a clear reading hierarchy with dominant content and secondary contextual panels.
+      - Preserve visibility of status and supporting metadata.
+  editor-page:
+    applies_to:
+      - "document-editor-page"
+    requirements:
+      - Keep the editor form as the main focus region.
+      - Present secondary guidance and checklist content in a distinct supporting region.
+
+primitives:
+  button:
+    variants:
+      - primary
+      - secondary
+      - ghost
+      - destructive
+    required_states:
+      - default
+      - hover
+      - focus
+      - active
+      - disabled
+      - loading
+    rules:
+      - Primary actions must be visually dominant.
+      - Destructive actions must remain clearly distinct from primary confirmation actions.
+      - Loading state must retain button width stability where feasible.
+  input:
+    variants:
+      - text
+      - textarea
+      - select-like-trigger
+    required_states:
+      - default
+      - hover
+      - focus
+      - disabled
+      - error
+    rules:
+      - Every field must remain label-associated.
+      - Error presentation must pair visual distinction with explanatory text.
+  card:
+    variants:
+      - default
+      - elevated
+      - accent
+      - selected
+    required_states:
+      - default
+      - hover
+      - selected
+      - disabled
+    rules:
+      - Cards must group related content with consistent padding and border treatment.
+      - Selected state must remain distinguishable without relying only on color.
+  navigation-item:
+    variants:
+      - global
+      - sectional
+    required_states:
+      - default
+      - hover
+      - focus
+      - active
+      - disabled
+    rules:
+      - Active route must be visually identifiable.
+      - Keyboard focus must remain visible on every interactive navigation item.
+  data-list:
+    variants:
+      - stacked-list
+      - table-like
+    required_states:
+      - loading
+      - empty
+      - populated
+      - error
+    rules:
+      - Dense information views must preserve scanability through spacing, labeling, and action grouping.
+      - Empty states must explain the absence of content and the next relevant action when available.
+  feedback-banner:
+    variants:
+      - info
+      - success
+      - warning
+      - error
+    required_states:
+      - inline
+      - persistent
+    rules:
+      - Feedback must be visually distinct from decorative highlight panels.
+      - Success and error states must remain understandable without color alone.
+
+accessibility:
+  keyboard_navigation:
+    - Preserve logical focus order across the global shell and page-level actions.
+    - Provide visible focus treatment on all interactive primitives.
+  semantics:
+    - Maintain accessible labels for forms and actionable controls.
+    - Keep headings and section labels aligned with page hierarchy.
+  contrast:
+    - Ensure primary text, secondary text, actions, focus indicators, and feedback states remain distinguishable from their surfaces.
+  responsive_behavior:
+    - Preserve access to primary actions and route navigation on narrow widths.
+    - Avoid horizontal overflow for core workflows unless the surface is inherently tabular and still usable.
+
+non_goals:
+  - Change backend APIs or business rules.
+  - Introduce new end-user workflows.
+  - Replace the hash-based router.

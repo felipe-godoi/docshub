@@ -1,20 +1,36 @@
 import { renderVersionHistoryPanel } from "../components/version-history-panel";
+import { renderBadge, renderCard, renderFeedbackBanner, renderPageIntro } from "../components/ui";
 
 export function renderDocumentReaderPage(): string {
   return `
-    <section class="grid gap-6 lg:grid-cols-[2fr_1fr]">
-      <article class="panel p-8">
-        <p class="mb-2 text-xs uppercase tracking-[0.3em] text-emerald-300">Official Version</p>
-        <h2 class="text-2xl font-semibold">Selected document</h2>
-        <p class="mt-4 text-stone-300">Approved documentation content will appear here.</p>
-        <div class="mt-6 rounded-3xl border border-emerald-400/20 bg-emerald-400/10 p-5 text-sm text-emerald-100">
-          AI readiness can only be enabled after this document has an approved official version.
-        </div>
-      </article>
-      <aside class="panel p-8">
-        <h3 class="text-lg font-medium">Version history</h3>
-        <div class="mt-4">${renderVersionHistoryPanel()}</div>
-      </aside>
+    <section class="ui-page-grid ui-page-grid--reader">
+      ${renderCard({
+        tone: "accent",
+        tag: "article",
+        children: `
+          ${renderPageIntro({
+            eyebrow: "Official Version",
+            title: "Selected document",
+            description: "Approved documentation content appears in a calmer reading layout with clearer status communication.",
+            meta: [renderBadge("Approved content", "success"), renderBadge("Reader-first", "brand")]
+          })}
+          <div class="ui-prose" style="margin-top:1.25rem">
+            <p>Approved documentation content will appear here.</p>
+          </div>
+          <div style="margin-top:1.25rem">
+            ${renderFeedbackBanner("AI readiness can only be enabled after this document has an approved official version.", "success")}
+          </div>
+        `
+      })}
+      ${renderCard({
+        tone: "soft",
+        tag: "aside",
+        children: `
+          <p class="ui-eyebrow">Version history</p>
+          <h3 class="ui-section-title" style="font-size:1.2rem">Editorial timeline</h3>
+          <div style="margin-top:1rem">${renderVersionHistoryPanel()}</div>
+        `
+      })}
     </section>
   `;
 }

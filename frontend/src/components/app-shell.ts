@@ -1,19 +1,42 @@
-export function renderAppShell(content: string): string {
+import type { RouteState } from "../app/router";
+import { renderNavLink } from "./ui";
+
+function getRouteMeta(routeState: RouteState): string {
+  switch (routeState.route) {
+    case "reviewQueue":
+      return "Editorial decisions and publication quality stay in one queue.";
+    case "documents":
+      return "Project-bound content remains scoped without leaving the workspace.";
+    case "documentReader":
+      return "Approved content keeps its reading context and version clarity.";
+    case "documentEditor":
+      return "Authoring keeps guidance close to the work without crowding the page.";
+    case "aiContext":
+      return "AI export remains explicit, traceable, and isolated from drafts.";
+    case "projects":
+    default:
+      return "A cleaner operating surface for documentation teams and reviewers.";
+  }
+}
+
+export function renderAppShell(content: string, routeState: RouteState): string {
   return `
-    <div class="min-h-screen px-6 py-8">
-      <header class="mx-auto mb-8 flex max-w-7xl items-center justify-between">
-        <div>
-          <p class="text-xs uppercase tracking-[0.4em] text-amber-300">DocsHub</p>
-          <h1 class="text-3xl font-semibold text-stone-50">Official documentation workspace</h1>
-        </div>
-        <nav class="flex gap-3 text-sm text-stone-300">
-          <a href="#projects" class="rounded-full border border-stone-700 px-4 py-2 hover:border-amber-300">Projects</a>
-          <a href="#review-queue" class="rounded-full border border-stone-700 px-4 py-2 hover:border-amber-300">Review Queue</a>
-          <a href="#ai-context" class="rounded-full border border-stone-700 px-4 py-2 hover:border-amber-300">AI Context</a>
-        </nav>
-      </header>
-      <main class="mx-auto max-w-7xl">${content}</main>
+    <div class="app-shell">
+      <div class="app-shell__inner">
+        <header class="app-shell__header">
+          <div class="app-shell__brand">
+            <p class="app-shell__eyebrow">DocsHub Workspace</p>
+            <h1 class="app-shell__title">Operational clarity for official documentation</h1>
+            <p class="app-shell__meta">${getRouteMeta(routeState)}</p>
+          </div>
+          <nav class="app-shell__nav" aria-label="Primary navigation">
+            ${renderNavLink({ href: "#projects", label: "Projects", route: "projects", activeRoute: routeState.route })}
+            ${renderNavLink({ href: "#review-queue", label: "Review Queue", route: "reviewQueue", activeRoute: routeState.route })}
+            ${renderNavLink({ href: "#ai-context", label: "AI Context", route: "aiContext", activeRoute: routeState.route })}
+          </nav>
+        </header>
+        <main>${content}</main>
+      </div>
     </div>
   `;
 }
-

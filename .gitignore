@@ -16,8 +16,9 @@ Thumbs.db
 .idea/
 .next/
 .cache/
+.vite/
 frontend/dist/
+frontend/.vite/
 backend/dist/
 backend/.nestjs/
 backend/prisma/dev.db
-

@@ -1,21 +1,36 @@
 import { renderDocumentEditorForm } from "../components/document-editor-form";
+import { renderBadge, renderCard, renderPageIntro, renderStatList } from "../components/ui";
 
 export function renderDocumentEditorPage(): string {
   return `
-    <section class="grid gap-6 xl:grid-cols-[1.3fr_0.7fr]">
-      <div class="panel p-8">
-        <p class="mb-2 text-xs uppercase tracking-[0.3em] text-cyan-300">Authoring</p>
-        <h2 class="text-2xl font-semibold">Document editor</h2>
-        <div class="mt-6">${renderDocumentEditorForm()}</div>
-      </div>
-      <aside class="panel p-8">
-        <h3 class="text-lg font-semibold">Submission checklist</h3>
-        <ul class="mt-4 space-y-3 text-sm text-stone-300">
-          <li>Keep the slug stable inside the project scope.</li>
-          <li>Summarize the change so reviewers can approve faster.</li>
-          <li>Submit only when the Markdown body is ready for editorial review.</li>
-        </ul>
-      </aside>
+    <section class="ui-page-grid ui-page-grid--editor">
+      ${renderCard({
+        tone: "accent",
+        children: `
+          ${renderPageIntro({
+            eyebrow: "Authoring",
+            title: "Document editor",
+            description: "The editing surface keeps the form dominant while preserving a calmer reading rhythm for long content.",
+            meta: [renderBadge("Primary authoring flow", "brand"), renderBadge("Review ready", "warning")]
+          })}
+          <div style="margin-top:1.25rem">${renderDocumentEditorForm()}</div>
+        `
+      })}
+      ${renderCard({
+        tone: "soft",
+        tag: "aside",
+        children: `
+          <p class="ui-eyebrow">Submission checklist</p>
+          <h3 class="ui-section-title" style="font-size:1.2rem">Before you submit</h3>
+          <div style="margin-top:1rem">
+            ${renderStatList([
+              { label: "Slug", value: "Keep the slug stable inside the project scope." },
+              { label: "Summary", value: "Summarize the change so reviewers can approve faster." },
+              { label: "Body", value: "Submit only when the Markdown body is ready for editorial review." }
+            ])}
+          </div>
+        `
+      })}
     </section>
   `;
 }

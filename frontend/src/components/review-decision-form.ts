@@ -1,19 +1,21 @@
+import { renderButton, renderSelectField, renderTextareaField } from "./ui";
+
 export function renderReviewDecisionForm(): string {
   return `
-    <form class="mt-6 space-y-4">
-      <label class="block">
-        <span class="mb-2 block text-sm text-stone-300">Decision</span>
-        <select class="w-full rounded-xl border border-stone-700 bg-stone-950 px-4 py-3">
-          <option>approve</option>
-          <option>reject</option>
-          <option>request_changes</option>
-        </select>
-      </label>
-      <label class="block">
-        <span class="mb-2 block text-sm text-stone-300">Comment</span>
-        <textarea class="h-32 w-full rounded-xl border border-stone-700 bg-stone-950 px-4 py-3"></textarea>
-      </label>
-      <button class="rounded-full bg-amber-300 px-4 py-2 font-medium text-stone-950">Submit review</button>
+    <form class="ui-form" aria-label="Review decision form">
+      ${renderSelectField({
+        label: "Decision",
+        hint: "Choose the editorial outcome for the current submission.",
+        name: "decision",
+        options: ["approve", "reject", "request_changes"]
+      })}
+      ${renderTextareaField({
+        label: "Comment",
+        hint: "Explain the decision so collaborators can act confidently.",
+        name: "comment",
+        rows: 5
+      })}
+      ${renderButton({ label: "Submit review", variant: "secondary", type: "submit" })}
     </form>
   `;
 }

@@ -1,22 +1,33 @@
+import { renderActionGroup, renderButton, renderTextField, renderTextareaField } from "./ui";
+
 export function renderDocumentEditorForm(): string {
   return `
-    <form class="space-y-4" aria-label="Document editor form">
-      <label class="block space-y-2">
-        <span class="text-sm font-medium text-stone-200">Document title</span>
-        <input class="w-full rounded-xl border border-stone-700 bg-stone-950 px-4 py-3" name="title" placeholder="Official API Guidelines" />
-      </label>
-      <label class="block space-y-2">
-        <span class="text-sm font-medium text-stone-200">Summary</span>
-        <input class="w-full rounded-xl border border-stone-700 bg-stone-950 px-4 py-3" name="summary" placeholder="Brief summary for reviewers and readers" />
-      </label>
-      <label class="block space-y-2">
-        <span class="text-sm font-medium text-stone-200">Markdown body</span>
-        <textarea class="h-80 w-full rounded-xl border border-stone-700 bg-stone-950 px-4 py-3" name="bodyMarkdown" placeholder="## Context&#10;&#10;Write Markdown content here"></textarea>
-      </label>
-      <div class="flex flex-wrap gap-3">
-        <button type="button" class="rounded-full border border-stone-600 px-4 py-2 font-medium text-stone-200">Save draft</button>
-        <button type="submit" class="rounded-full bg-cyan-300 px-4 py-2 font-medium text-stone-950">Submit for review</button>
-      </div>
+    <form class="ui-form" aria-label="Document editor form">
+      ${renderTextField({
+        label: "Document title",
+        hint: "Use a stable title that signals the official topic clearly.",
+        name: "title",
+        placeholder: "Official API Guidelines"
+      })}
+      ${renderTextField({
+        label: "Summary",
+        hint: "Give reviewers enough context to approve quickly.",
+        name: "summary",
+        placeholder: "Brief summary for reviewers and readers"
+      })}
+      ${renderTextareaField({
+        label: "Markdown body",
+        hint: "Keep the structure scannable for both readers and reviewers.",
+        name: "bodyMarkdown",
+        rows: 12,
+        placeholder: "## Context&#10;&#10;Write Markdown content here"
+      })}
+      ${renderActionGroup(
+        [
+          renderButton({ label: "Save draft", variant: "ghost" }),
+          renderButton({ label: "Submit for review", type: "submit" })
+        ].join("")
+      )}
     </form>
   `;
 }

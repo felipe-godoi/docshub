@@ -1,16 +1,41 @@
 import { renderProjectSidebar } from "../components/project-sidebar";
+import { renderBadge, renderCard, renderEmptyState, renderPageIntro, renderStatList } from "../components/ui";
 
 export function renderProjectDocumentsPage(): string {
   return `
-    <section class="grid gap-6 lg:grid-cols-[280px_1fr]">
+    <section class="ui-page-grid ui-page-grid--wide-sidebar">
       ${renderProjectSidebar()}
-      <div class="panel p-8">
-        <p class="mb-2 text-xs uppercase tracking-[0.3em] text-cyan-300">Documents</p>
-        <h2 class="text-2xl font-semibold">Project documents</h2>
-        <p class="mt-3 text-stone-300">Search, browse, archive, and review only the documents that belong to the current project.</p>
-        <div class="mt-6 rounded-3xl border border-stone-700 p-5">
-          <p class="text-sm text-stone-300">No project documents found yet. Create the first draft to establish an official documentation trail.</p>
-        </div>
+      <div class="ui-stack">
+        ${renderCard({
+          tone: "accent",
+          children: renderPageIntro({
+            eyebrow: "Documents",
+            title: "Project documents",
+            description: "Search, browse, archive, and review only the documents that belong to the current project.",
+            meta: [renderBadge("Scoped navigation", "brand"), renderBadge("Review aware", "warning")]
+          })
+        })}
+        ${renderCard({
+          children: `
+            <div class="ui-stack">
+              <div class="ui-split">
+                <div>
+                  <h3 class="ui-section-title" style="font-size:1.25rem">Document queue</h3>
+                  <p class="ui-section-copy">A cleaner list surface keeps title, state, and next action aligned for future table-like views.</p>
+                </div>
+                ${renderBadge("0 listed")}
+              </div>
+              ${renderEmptyState({
+                title: "No project documents found yet",
+                description: "Create the first draft to establish an official documentation trail without losing the project context."
+              })}
+            </div>
+          `
+        })}
+        ${renderStatList([
+          { label: "Primary action", value: "Start a first draft for the current project." },
+          { label: "List behavior", value: "Future rows should preserve hierarchy between title, status, and row actions." }
+        ])}
       </div>
     </section>
   `;
