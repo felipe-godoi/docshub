@@ -28,6 +28,12 @@ export interface CreateProjectInput {
   description?: string;
 }
 
+export interface UpdateProjectInput {
+  slug?: string;
+  name?: string;
+  description?: string;
+}
+
 export interface CreateProjectMembershipInput {
   userId: string;
   projectRole: "reader" | "collaborator" | "manager";
@@ -41,6 +47,19 @@ export function createProject(input: CreateProjectInput): Promise<ProjectSummary
   return apiRequest<ProjectSummary>("/projects", {
     method: "POST",
     body: input
+  });
+}
+
+export function updateProject(projectId: string, input: UpdateProjectInput): Promise<ProjectSummary> {
+  return apiRequest<ProjectSummary>(`/projects/${projectId}`, {
+    method: "PATCH",
+    body: input
+  });
+}
+
+export function deleteProject(projectId: string): Promise<void> {
+  return apiRequest<void>(`/projects/${projectId}`, {
+    method: "DELETE"
   });
 }
 

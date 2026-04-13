@@ -24,6 +24,11 @@ pnpm test
 pnpm run lint
 ```
 
+## Data Lifecycle Rule
+
+Delete operations default to soft-delete or status transitions. Definitive
+removal is used only when a feature explicitly requires permanent deletion.
+
 ## Core Flows
 
 1. Create a project and add scoped memberships.

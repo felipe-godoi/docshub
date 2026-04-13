@@ -68,6 +68,8 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T007 Create base models/entities that all stories depend on
 - [ ] T008 Configure error handling and logging infrastructure
 - [ ] T009 Setup environment configuration management
+- [ ] T009A Document delete lifecycle semantics, defaulting to soft-delete or
+      status transition unless permanent deletion is explicitly required
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -94,6 +96,8 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
 - [ ] T016 [US1] Add validation and error handling
 - [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T017A [US1] Implement delete lifecycle behavior consistent with the
+      constitution and documented contracts when the story includes removal
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -245,6 +249,8 @@ With multiple developers:
 - [P] tasks = different files, no dependencies
 - [Story] label maps task to specific user story for traceability
 - Each user story should be independently completable and testable
+- Delete tasks default to soft-delete or status transition behavior unless the
+  specification explicitly requires permanent deletion
 - Verify tests fail before implementing
 - Commit after each task or logical group
 - Stop at any checkpoint to validate story independently

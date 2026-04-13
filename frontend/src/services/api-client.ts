@@ -16,8 +16,22 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   });
 
   if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || `API request failed with status ${response.status}`);
+    const rawBody = await response.text();
+
+    if (rawBody) {
+      let parsedMessage: string | null = null;
+
+      try {
+        const parsedBody = JSON.parse(rawBody) as { message?: string };
+        parsedMessage = parsedBody.message ?? null;
+      } catch {
+        parsedMessage = null;
+      }
+
+      throw new Error(parsedMessage || rawBody);
+    }
+
+    throw new Error(`API request failed with status ${response.status}`);
   }
 
   if (response.status === 204) {

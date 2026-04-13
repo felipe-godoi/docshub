@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { EditorialState, VersionSourceKind } from "@prisma/client";
 import { PrismaService } from "../../database/prisma.service";
-
-const SYSTEM_USER_ID = "00000000-0000-0000-0000-000000000001";
+import { ensureSystemUser, SYSTEM_USER_ID } from "../../database/system-user";
 
 @Injectable()
 export class ChangeRequestsRepository {
@@ -22,6 +21,8 @@ export class ChangeRequestsRepository {
     documentId: string,
     data: { title: string; summary?: string; bodyMarkdown: string }
   ) {
+    await ensureSystemUser(this.prisma);
+
     const latestVersion = await this.prisma.documentVersion.findFirst({
       where: { documentId },
       orderBy: { versionNumber: "desc" }

@@ -33,6 +33,11 @@
 
 [Gates determined based on constitution file]
 
+- Confirm delete flows use soft-delete or status transition semantics unless the
+  specification explicitly requires definitive removal
+- Confirm contract, data model, and implementation plan describe the same
+  lifecycle behavior for create/update/delete actions
+
 ## Project Structure
 
 ### Documentation (this feature)

@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../database/prisma.service";
-
-const SYSTEM_USER_ID = "00000000-0000-0000-0000-000000000001";
+import { ensureSystemUser, SYSTEM_USER_ID } from "../../database/system-user";
 
 @Injectable()
 export class DocumentsRepository {
@@ -47,7 +46,12 @@ export class DocumentsRepository {
     });
   }
 
-  createProjectDocument(projectId: string, data: { slug: string; title: string; summary?: string; topic?: string; bodyMarkdown: string }) {
+  async createProjectDocument(
+    projectId: string,
+    data: { slug: string; title: string; summary?: string; topic?: string; bodyMarkdown: string }
+  ) {
+    await ensureSystemUser(this.prisma);
+
     return this.prisma.document.create({
       data: {
         projectId,

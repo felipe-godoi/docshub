@@ -74,6 +74,8 @@
 
 - What happens when [boundary condition]?
 - How does system handle [error scenario]?
+- If the feature deletes data, does the flow use soft-delete/status change by
+  default, and when would permanent deletion be explicitly allowed?
 
 ## Requirements *(mandatory)*
 
@@ -89,6 +91,9 @@
 - **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
 - **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
 - **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-XXX**: If the feature includes deletion, System MUST define whether the
+  action is a soft-delete/status transition or an explicitly requested permanent
+  deletion.
 
 *Example of marking unclear requirements:*
 

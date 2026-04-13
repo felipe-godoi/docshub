@@ -1,50 +1,89 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: template -> 1.0.0
+- Modified principles:
+  - Principle 1 placeholder -> I. Domain-First Delivery
+  - Principle 2 placeholder -> II. Contracted Interfaces
+  - Principle 3 placeholder -> III. Verify Before Merge
+  - Principle 4 placeholder -> IV. Safe Data Lifecycle
+  - Principle 5 placeholder -> V. Simplicity With Traceability
+- Added sections:
+  - Operational Constraints
+  - Delivery Workflow
+- Removed sections:
+  - None
+- Templates requiring updates:
+  - ✅ updated .specify/templates/plan-template.md
+  - ✅ updated .specify/templates/spec-template.md
+  - ✅ updated .specify/templates/tasks-template.md
+  - ⚠ pending .specify/templates/commands/ (directory not present in this repository)
+  - ✅ updated README.md
+  - ⚠ pending AGENTS.md (auto-generated from plans; no direct constitution reference to amend)
+- Follow-up TODOs:
+  - None
+-->
+# DocsHub Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Domain-First Delivery
+Every feature MUST start from a clear business capability expressed in `spec.md`
+with independently testable user stories. Plans and tasks MUST preserve that
+story ordering so the highest-value workflow can ship without depending on
+lower-priority work.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Contracted Interfaces
+Any user-facing or system-facing interface change MUST be documented before
+implementation in the appropriate design artifact, such as API contracts,
+quickstart flows, or data-model notes. Backend, frontend, and persistence
+changes MUST agree on the same business vocabulary for entities and lifecycle
+states.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Verify Before Merge
+Changes that alter behavior MUST include validation appropriate to the surface
+being changed. At minimum, contributors MUST run the repository quality gates
+defined for the affected workspaces and record any justified gaps when a full
+validation pass is not possible.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Safe Data Lifecycle
+Object deletion MUST default to soft-delete or status transition semantics.
+Permanent deletion is allowed only when the feature explicitly requires
+irreversible removal. Specs, plans, contracts, and tasks MUST call out the
+chosen lifecycle behavior for any delete action so reviewers can verify that
+data retention and downstream references remain safe.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Simplicity With Traceability
+Implementations MUST extend existing domain modules and data structures before
+introducing new abstractions. New complexity, migrations, or cross-module
+coupling MUST be justified in the plan and remain traceable to a concrete user
+or business need.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Operational Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- The canonical stack for this repository is TypeScript on Node.js with a web
+  split between `backend/` and `frontend/`.
+- PostgreSQL data managed through Prisma is the system of record for persistent
+  business entities.
+- Lifecycle states and audit-friendly status changes SHOULD be preferred over
+  destructive data operations unless the specification explicitly requests
+  definitive removal.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Delivery Workflow
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- `/speckit.specify` MUST define user value, edge cases, assumptions, and
+  deletion behavior whenever a feature includes remove/archive actions.
+- `/speckit.plan` MUST validate constitution compliance, especially interface
+  contracts, verification scope, and lifecycle semantics for delete operations.
+- `/speckit.tasks` MUST translate lifecycle decisions into explicit
+  implementation tasks so soft-delete/status transitions are not left implicit.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes informal local preferences for feature planning and
+delivery. Amendments require updating this file, syncing affected templates and
+guidance documents, and documenting the semantic version bump rationale in the
+Sync Impact Report. Compliance reviews for specs, plans, tasks, and code review
+MUST verify adherence to the principles above, with special attention to delete
+operations, contract changes, and validation coverage.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-04-12 | **Last Amended**: 2026-04-12
